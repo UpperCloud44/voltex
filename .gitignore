@@ -1,0 +1,35 @@
+# ---- Зависимости и сборка ----
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+.vite/
+*.tsbuildinfo
+
+# ---- Переменные окружения: секреты не коммитим, шаблон .env.example — коммитим ----
+.env
+.env.*
+!.env.example
+
+# ---- Загруженные пользователем файлы (папка сохраняется через .gitkeep) ----
+server/uploads/*
+!server/uploads/.gitkeep
+
+# ---- Логи и временные файлы ----
+*.log
+npm-debug.log*
+*.tmp
+*.bak
+
+# ---- Служебные скриншоты и архивы проекта ----
+docs/screenshots/
+*.zip
+
+# ---- Редакторы и операционные системы ----
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

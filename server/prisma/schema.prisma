@@ -1,0 +1,134 @@
+// VOLTEX database schema. Migrations live in prisma/migrations and are applied with `prisma migrate deploy`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum RequestStatus {
+  NEW
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique @db.VarChar(254)
+  name         String   @db.VarChar(100)
+  role         Role     @default(USER)
+  passwordHash String   @db.VarChar(100)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  requests ServiceRequest[]
+
+  @@map("users")
+}
+
+model Service {
+  id          String   @id @default(uuid())
+  slug        String   @unique @db.VarChar(64)
+  title       String   @db.VarChar(120)
+  icon        String   @db.VarChar(40)
+  short       String   @db.VarChar(200)
+  description String   @db.Text
+  order       Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  requests ServiceRequest[]
+
+  @@index([order])
+  @@map("services")
+}
+
+model Project {
+  id          String    @id @default(uuid())
+  slug        String    @unique @db.VarChar(120)
+  title       String    @db.VarChar(160)
+  category    String    @db.VarChar(60)
+  description String    @db.Text
+  location    String    @db.VarChar(120)
+  image       String    @db.VarChar(255)
+  images      String[]  @default([])
+  completedAt DateTime? @db.Date
+  order       Int       @default(0)
+  isPublished Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([order])
+  @@map("projects")
+}
+
+model Review {
+  id          String   @id @default(uuid())
+  authorName  String   @db.VarChar(100)
+  city        String   @db.VarChar(100)
+  rating      Int
+  text        String   @db.Text
+  publishedOn DateTime @db.Date
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([publishedOn])
+  @@map("reviews")
+}
+
+model Article {
+  id          String   @id @default(uuid())
+  slug        String   @unique @db.VarChar(160)
+  title       String   @db.VarChar(200)
+  excerpt     String   @db.VarChar(400)
+  body        String   @db.Text
+  publishedOn DateTime @db.Date
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([publishedOn])
+  @@map("articles")
+}
+
+model ServiceRequest {
+  id              String        @id @default(uuid())
+  reference       String        @unique @db.VarChar(32)
+  clientName      String        @db.VarChar(100)
+  email           String        @db.VarChar(254)
+  phone           String        @db.VarChar(20)
+  serviceId       String
+  address         String        @db.VarChar(255)
+  description     String        @db.Text
+  preferredDate   DateTime?     @db.Date
+  consentGiven    Boolean
+  consentAt       DateTime
+  status          RequestStatus @default(NEW)
+  ipAddress       String?       @db.VarChar(45)
+  userAgent       String?       @db.VarChar(255)
+  userId          String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([email])
+  @@index([serviceId])
+  @@index([userId])
+  @@map("service_requests")
+}

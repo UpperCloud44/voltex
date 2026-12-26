@@ -1,0 +1,217 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #050909;
+    color: #f5f1e9;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply font-sans antialiased;
+    min-height: 100vh;
+  }
+  ::selection {
+    background: #ff6a24;
+    color: #050909;
+  }
+  :focus-visible {
+    outline: 2px solid #ff6a24;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply font-sans text-[11px] font-medium uppercase tracking-[0.22em] text-text-muted;
+  }
+
+  .heading {
+    @apply font-serif text-[32px] font-normal leading-[1.1] tracking-tight text-text min-[400px]:text-4xl md:text-5xl;
+  }
+
+  .divider {
+    @apply h-px w-full bg-white/[0.08];
+  }
+
+  .surface {
+    @apply rounded-2xl border border-white/[0.08] bg-bg-alt;
+  }
+
+  .glow-text {
+    text-shadow: 0 0 18px rgba(255, 106, 36, 0.55);
+  }
+
+  .nav-link {
+    @apply relative text-[13px] font-medium tracking-wide text-text-muted transition-colors duration-300 hover:text-text;
+  }
+  .nav-link::after {
+    content: '';
+    @apply absolute -bottom-1.5 left-0 h-px w-0 bg-accent transition-all duration-300;
+  }
+  .nav-link:hover::after,
+  .nav-link.active::after {
+    @apply w-full;
+  }
+  .nav-link.active {
+    @apply text-text;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ---------- Reveal on scroll ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Lamp & glow ---------- */
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+@keyframes filament-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  46% {
+    opacity: 0.85;
+  }
+  48% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.92;
+  }
+}
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes siren-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 106, 36, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 18px rgba(255, 106, 36, 0);
+  }
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ring-sweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 6s ease-in-out infinite;
+}
+/* Редкая короткая вспышка молнии: несколько миганий за цикл 9 с, затем пауза. */
+@keyframes bolt-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  88% {
+    opacity: 0;
+  }
+  90% {
+    opacity: 0.6;
+  }
+  91.5% {
+    opacity: 0.1;
+  }
+  93% {
+    opacity: 0.45;
+  }
+  96% {
+    opacity: 0;
+  }
+}
+.animate-bolt {
+  animation: bolt-flash 9s linear infinite;
+}
+.animate-filament {
+  animation: filament-flicker 5s linear infinite;
+}
+.animate-float {
+  animation: float-slow 8s ease-in-out infinite;
+}
+.animate-siren {
+  animation: siren-pulse 2.4s ease-out infinite;
+}
+
+/* ---------- Buttons ---------- */
+.btn-glow {
+  transition:
+    box-shadow 0.4s ease,
+    transform 0.3s ease,
+    background-color 0.3s ease;
+}
+.btn-glow:hover {
+  box-shadow: 0 0 28px rgba(255, 106, 36, 0.55);
+  transform: translateY(-1px);
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-glow-pulse,
+  .animate-filament,
+  .animate-float,
+  .animate-siren,
+  .animate-bolt {
+    animation: none;
+  }
+  .animate-bolt {
+    display: none;
+  }
+}
